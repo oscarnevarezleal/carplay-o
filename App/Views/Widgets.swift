@@ -66,6 +66,8 @@ private struct WidgetCard: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // The light layer keeps cards visible on dark backgrounds.
+        .background(.white.opacity(0.1), in: .rect(cornerRadius: 22))
         .background(.black.opacity(0.4), in: .rect(cornerRadius: 22))
     }
 }
