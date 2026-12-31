@@ -1,0 +1,36 @@
+name: Build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  logic:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path DashCore
+      - run: cp .github/probe.swift /tmp/main.swift && swiftc -o /tmp/probe /tmp/main.swift && /tmp/probe
+        continue-on-error: true
+  app:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project DashO.xcodeproj -scheme DashO -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | grep -E 'error:|warning:|BUILD|\*\*'
+      - name: Run it and take screenshots
+        run: .github/screenshots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
