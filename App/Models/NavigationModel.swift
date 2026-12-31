@@ -142,7 +142,7 @@ final class NavigationModel: NSObject, CLLocationManagerDelegate {
             self.progress = nil
             tracker = nil
             manager.allowsBackgroundLocationUpdates = false
-        } else if progress.isOffRoute, !isRouting, canRequestRoute {
+        } else if progress.isOffRoute, isMoving, !isRouting, canRequestRoute {
             Task { await loadRoute() }
         }
     }

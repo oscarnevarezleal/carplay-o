@@ -20,9 +20,18 @@ shot() {
   sleep "$wait"
   xcrun simctl io "$DEVICE" screenshot "screenshots/$name.png"
   # A crash would leave the Home Screen in the picture.
-  xcrun simctl spawn "$DEVICE" launchctl list | grep -q "$ID" || { echo "::error::$name: app is not running"; exit 1; }
+  local running; running=$(xcrun simctl spawn "$DEVICE" launchctl list)
+  [[ $running == *"$ID"* ]] || { echo "::error::$name: app is not running"; exit 1; }
 }
 shot dashboard 25
 shot settings 8 -openSheet settings
 shot search 8 -openSheet search
-shot navigation 25 -demoDestination "37.3230,-122.0322,Cupertino"
+
+# A simulated drive, on a bright background with the widgets rearranged.
+settings='{"background":{"preset":{"_0":"sunset"}},"mapOnRight":true,"widgets":[
+  {"kind":"speed","isWide":false,"isVisible":true},{"kind":"compass","isWide":false,"isVisible":true},
+  {"kind":"music","isWide":true,"isVisible":true},{"kind":"trip","isWide":true,"isVisible":true}]}'
+xcrun simctl location "$DEVICE" start --speed=15 --interval=1 \
+  37.33239,-122.00591 37.32310,-122.00649 37.32297,-122.03215
+shot driving 30 -demoDestination "37.3230,-122.0322,Cupertino" \
+  -dashSettings "<$(printf %s "$settings" | xxd -p | tr -d '\n')>"

@@ -66,8 +66,7 @@ private struct WidgetCard: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.black.opacity(0.35), in: .rect(cornerRadius: 22))
-        .background(.ultraThinMaterial, in: .rect(cornerRadius: 22))
+        .background(.black.opacity(0.4), in: .rect(cornerRadius: 22))
     }
 }
 
@@ -132,13 +131,15 @@ private struct MusicWidget: View {
             Text("Allow Media & Apple Music in iPhone Settings to control music.")
                 .font(.subheadline)
         case .allowed:
-            HStack(spacing: 10) {
+            HStack(spacing: 4) {
                 artwork(music.artwork)
                 VStack(alignment: .leading) {
                     Text(music.title ?? "Not playing").font(.headline)
                     if let artist = music.artist { Text(artist).font(.subheadline).foregroundStyle(.secondary) }
                 }
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.leading, 6)
                 Spacer(minLength: 0)
                 control("backward.fill", "Previous") { music.previous() }
                 control(music.isPlaying ? "pause.fill" : "play.fill", music.isPlaying ? "Pause" : "Play") {
@@ -165,7 +166,7 @@ private struct MusicWidget: View {
 
     private func control(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.title2).frame(width: 46, height: 56).contentShape(.rect)
+            Image(systemName: symbol).font(.title2).frame(width: 44, height: 56).contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

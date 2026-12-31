@@ -41,7 +41,7 @@ public struct DashSettings: Hashable, Codable, Sendable {
     public var widgets: [WidgetItem] = Self.defaultWidgets
     public var background: Background = .preset("midnight")
     /// How much to darken the background so text stays readable, 0...0.8.
-    public var dimming: Double = 0.35
+    public var dimming: Double = 0.15
     public var mapLook: MapLook = .dark
     public var mapOnRight = false
     public var guidanceMuted = false
@@ -66,7 +66,7 @@ public struct DashSettings: Hashable, Codable, Sendable {
         let saved = read(.widgets, [Lossy<WidgetItem>]()).compactMap(\.value)
         widgets = Self.completed(saved)
         background = read(.background, .preset("midnight"))
-        dimming = min(0.8, max(0, read(.dimming, 0.35)))
+        dimming = min(0.8, max(0, read(.dimming, 0.15)))
         mapLook = read(.mapLook, .dark)
         mapOnRight = read(.mapOnRight, false)
         guidanceMuted = read(.guidanceMuted, false)
