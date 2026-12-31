@@ -123,7 +123,7 @@ final class NavigationModel: NSObject, CLLocationManagerDelegate {
         let steps = route.steps.map { step in
             RouteStep(instruction: step.instructions, path: step.polyline.coordinates.map(Coordinate.init))
         }
-        return NavigationRoute(steps: steps, expectedTravelTime: route.expectedTravelTime, maneuverPosition: .stepStart)
+        return NavigationRoute(steps: steps, expectedTravelTime: route.expectedTravelTime)
     }
 
     private func advance(with location: CLLocation) {

@@ -9,12 +9,14 @@ private func at(_ east: Double, _ north: Double) -> Coordinate {
 }
 
 /// 1 km north, right turn, 1 km east.
-private func makeRoute(_ position: NavigationRoute.ManeuverPosition = .stepStart) -> NavigationRoute {
+/// Shaped like MapKit's own: an empty first step, then each instruction with
+/// the road leading up to it.
+private func makeRoute() -> NavigationRoute {
     NavigationRoute(steps: [
-        RouteStep(instruction: "", path: [at(0, 0), at(0, 1000)]),
-        RouteStep(instruction: "Turn right onto Main St", path: [at(0, 1000), at(1000, 1000)]),
-        RouteStep(instruction: "The destination is on your left", path: [at(1000, 1000)]),
-    ], expectedTravelTime: 200, maneuverPosition: position)!
+        RouteStep(instruction: "", path: [at(0, 0)]),
+        RouteStep(instruction: "Turn right onto Main St", path: [at(0, 0), at(0, 1000)]),
+        RouteStep(instruction: "The destination is on your left", path: [at(0, 1000), at(1000, 1000)]),
+    ], expectedTravelTime: 200)!
 }
 
 final class RouteTrackerTests: XCTestCase {
@@ -26,13 +28,13 @@ final class RouteTrackerTests: XCTestCase {
         XCTAssertLessThan(west.distance(to: Coordinate(latitude: 0, longitude: -179.999)), 300)
     }
 
-    func testManeuverPositions() {
-        XCTAssertEqual(makeRoute(.stepStart).maneuvers[0].distanceAlongRoute, 1000, accuracy: 1)
-        XCTAssertEqual(makeRoute(.stepEnd).maneuvers[0].distanceAlongRoute, 2000, accuracy: 1)
+    func testManeuversHappenAtTheEndOfTheirStep() {
+        XCTAssertEqual(makeRoute().maneuvers[0].distanceAlongRoute, 1000, accuracy: 1)
+        XCTAssertEqual(makeRoute().maneuvers[1].distanceAlongRoute, 2000, accuracy: 1)
     }
 
     func testRejectsEmptyRoute() {
-        XCTAssertNil(NavigationRoute(steps: [], expectedTravelTime: 0, maneuverPosition: .stepStart))
+        XCTAssertNil(NavigationRoute(steps: [], expectedTravelTime: 0))
     }
 
     func testProgressAlongRoute() throws {
@@ -67,9 +69,9 @@ final class RouteTrackerTests: XCTestCase {
 
     func testDoublingBackDoesNotJumpAhead() {
         let route = NavigationRoute(steps: [
-            RouteStep(instruction: "Go", path: [at(0, 0), at(0, 3000)]),
-            RouteStep(instruction: "Make a U-turn", path: [at(0, 3000), at(10, 3000), at(10, 0)]),
-        ], expectedTravelTime: 100, maneuverPosition: .stepStart)!
+            RouteStep(instruction: "Make a U-turn", path: [at(0, 0), at(0, 3000)]),
+            RouteStep(instruction: "Arrive", path: [at(0, 3000), at(10, 3000), at(10, 0)]),
+        ], expectedTravelTime: 100)!
         var tracker = RouteTracker(route: route)
         tracker.update(location: at(0, 100), accuracy: 5)
         // Drifts closer to the return lane, but is still outbound.

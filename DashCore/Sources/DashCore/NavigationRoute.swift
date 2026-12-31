@@ -1,5 +1,7 @@
 import Foundation
 
+/// A stretch of road and what to do at the end of it. MapKit's steps work this
+/// way: "Turn right onto Main St" comes with the road leading up to the corner.
 public struct RouteStep: Hashable, Sendable {
     public var instruction: String
     public var path: [Coordinate]
@@ -17,9 +19,6 @@ public struct Maneuver: Hashable, Sendable {
 }
 
 public struct NavigationRoute: Sendable {
-    /// Where on a step's path its instruction applies.
-    public enum ManeuverPosition: Sendable { case stepStart, stepEnd }
-
     public let path: [Coordinate]
     /// Distance from the start of the route to each point in `path`.
     let cumulative: [Double]
@@ -28,13 +27,12 @@ public struct NavigationRoute: Sendable {
     public var length: Double { cumulative.last ?? 0 }
 
     /// Returns nil when the steps don't describe a line to follow.
-    public init?(steps: [RouteStep], expectedTravelTime: TimeInterval, maneuverPosition: ManeuverPosition) {
+    public init?(steps: [RouteStep], expectedTravelTime: TimeInterval) {
         var path: [Coordinate] = []
         var cumulative: [Double] = []
         var maneuvers: [Maneuver] = []
 
         for step in steps {
-            let start = cumulative.last ?? 0
             for point in step.path {
                 guard let last = path.last else {
                     path.append(point)
@@ -47,8 +45,7 @@ public struct NavigationRoute: Sendable {
             }
             let instruction = step.instruction.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !instruction.isEmpty else { continue }
-            let position = maneuverPosition == .stepStart ? start : (cumulative.last ?? 0)
-            maneuvers.append(Maneuver(instruction: instruction, distanceAlongRoute: position))
+            maneuvers.append(Maneuver(instruction: instruction, distanceAlongRoute: cumulative.last ?? 0))
         }
 
         guard path.count >= 2 else { return nil }

@@ -14,8 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift test --package-path DashCore
-      - run: cp .github/probe.swift /tmp/main.swift && swiftc -o /tmp/probe /tmp/main.swift && /tmp/probe
-        continue-on-error: true
   app:
     runs-on: macos-26
     timeout-minutes: 30
